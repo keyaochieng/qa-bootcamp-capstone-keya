@@ -1,0 +1,47 @@
+name: Playwright Tests
+
+# Run when changes are pushed to main or a pull request targets main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    # Stop the job if something hangs for too long.
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        # Makes the repository files available to the workflow.
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        # lts/* selects the current Node.js LTS release.
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        # Uses package-lock.json to install the project's pinned dependencies.
+        run: npm ci
+
+      - name: Install Chromium and system packages
+        # Installs the browser and Linux packages Playwright needs to run it.
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests and create HTML report
+        # Keeps readable test output and creates playwright-report/ for download.
+        run: npx playwright test --reporter=list,html
+
+      - name: Upload Playwright HTML report
+        uses: actions/upload-artifact@v5
+        # Upload after a test failure too; skip only if the workflow is cancelled.
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          # Keep the downloadable report for seven days.
+          retention-days: 7
