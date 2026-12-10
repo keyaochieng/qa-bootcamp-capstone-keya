@@ -2,20 +2,19 @@ import type { Locator, Page } from "@playwright/test";
 
 export class ProductListPage {
   readonly sortControl: Locator;
-  readonly productNames: Locator;
   readonly productCards: Locator;
+  readonly productNames: Locator;
 
   constructor(private readonly page: Page) {
-    // The live page has one sort dropdown, exposed as a combobox.
     this.sortControl = page.getByRole("combobox");
 
-    // Each product card is a link whose visible content includes its price.
     this.productCards = page.getByRole("link").filter({
       hasText: /\$\d[\d,]*\.\d{2}/,
     });
 
-    // Product titles are level-5 headings inside a product card.
-    this.productNames = this.productCards.getByRole("heading", { level: 5 });
+    this.productNames = this.productCards.getByRole("heading", {
+      level: 5,
+    });
   }
 
   async open() {
@@ -36,13 +35,15 @@ export class ProductListPage {
     const cards = await this.productCards.allTextContents();
 
     return cards.map((card) => {
-      const match = card.match(/\$([\d,]+(?:\.\d{2})?)/);
+      const matches = [...card.matchAll(/\$([\d,]+\.\d{2})/g)];
 
-      if (!match) {
-        throw new Error(`Could not find a price in product card: ${card}`);
+      if (matches.length !== 1) {
+        throw new Error(
+          `Expected one price in product card, found ${matches.length}: ${card}`,
+        );
       }
 
-      return Number(match[1].replaceAll(",", ""));
+      return Number(matches[0][1].replaceAll(",", ""));
     });
   }
 }
