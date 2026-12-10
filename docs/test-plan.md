@@ -1,3 +1,5 @@
+---
+
 # Test Plan: Toolshop Release 2.4 — Product Search, Filter, and Sort
 
 ## 1. Scope
@@ -21,22 +23,26 @@ I will test the UI and compare its results with the API where possible. I will a
 
 ## 3. Assumptions
 
-I will check these assumptions against the Product Owner's answers. Until then, they are not confirmed requirements.
+The product owner answered several questions from my original plan. I’ve changed those expectations to use the owner’s answers as their source. I’ve kept assumptions where the behavior is still undecided or wasn’t covered by the answers.
 
-| Area | Unclear point | Assumption for testing |
-| :--- | :--- | :--- |
-| Search matching | The brief does not say whether search supports full or partial names. | Partial product-name matches should be returned. |
-| Search case and spaces | The brief does not specify case sensitivity or how leading and trailing spaces are handled. | Search should ignore case and trim leading and trailing spaces. |
-| Search scope | The API documentation describes searching product names. | Search should match product names, not descriptions or unrelated fields. |
-| Blank and no-match searches | The brief does not describe the expected result state. | A blank search should reset or clearly explain the state; a search with no matches should show a clear zero-results message and a way to return to products. |
-| Search term after submission | In my exploration, the input cleared after submitting a search, although the page still displayed the searched term. | The search term should remain visible so shoppers can understand and edit their search. |
-| Multiple categories | The brief does not say whether multiple categories can be selected or how they combine. | Multiple selected categories should return products matching any selected category. |
-| Combining criteria | The brief does not explain how search, category and price filters combine. | Different filter types should all apply; a product must match the search, selected category and price range. |
-| Price boundaries | The brief does not say whether minimum and maximum prices are inclusive or how an invalid range behaves. | Minimum and maximum prices are inclusive. An invalid range should be handled clearly without crashing. |
-| Sort directions and default | The brief says to sort by name and price but does not specify directions or the default order. | The UI labels define the direction: A–Z and low-to-high are ascending; Z–A and high-to-low are descending. |
-| Pagination | The brief does not say whether sorting and filters persist across pages. | Active search, filters and sorting should remain in effect when changing pages, and sorting should continue across the result set. |
-| “Quick” | The brief gives no response-time target. | I will record response times. The provisional targets of under 1 second for API responses and under 2 seconds for UI updates are working assumptions only, pending Product Owner agreement. |
-| “Easy to understand” | The brief gives no specific usability criteria. | Result counts, empty states and active search/filter choices should make the current results understandable. |
+| Area | Current expectation or assumption | Source/status |
+|---|---|---|
+| Search matching | Search is case-insensitive, ignores leading and trailing spaces, and matches a partial term anywhere in the product name. | Product owner’s answers |
+| Search scope | Search is for product names. I will check whether results match names; I won’t assume that descriptions or metadata are searched. | Product owner’s answer and brief |
+| Blank search | An empty search shows the full catalogue. | Product owner’s answer |
+| No matches | The page shows a clear message and never a blank page. | Product owner’s answer |
+| Search input after submission | The owner did not say whether the submitted term should stay visible. I will record what happens without treating either behavior as a confirmed requirement. | Unanswered question |
+| Special characters | Special characters are treated as plain text and must not break the page. | Product owner’s answer |
+| Combining filters | Search, category and price filters all apply together. | Product owner’s answer |
+| Multiple categories | The answer did not specify how two selected categories combine. My working assumption is that a product matching either selected category can appear; I will label this as an assumption. | Assumption; not decided |
+| Price range | Both endpoints of the selected range are included. | Product owner’s answer |
+| Sorting across pages | Sorting applies to all matching results, not only the visible page. | Product owner’s answer |
+| Sort direction and default | The brief requires sorting by name and price but does not specify the default order. I will use the visible option labels to check direction and record the default behavior without treating it as confirmed. | Direction is an assumption based on labels; default is unanswered |
+| Tied values | The owner has not decided how products with the same price should be ordered. I assume either order is acceptable as long as all matching products appear. Equal-name ordering is also unspecified. | Assumption; not decided |
+| Response time | Results should appear in about 2 seconds under normal conditions. I will not use my previous separate under-1-second API target as a requirement. | Product owner’s answer |
+| “Easy to understand” details | A no-results message is required. Whether the page must show result counts, active filters or the selected sort remains unspecified. | Partly answered; keep the remaining details as assumptions/open questions |
+| Maximum search length | No maximum length was decided. I will try a long search term and record what happens, without treating a particular maximum as a requirement. | Assumption; not decided |
+| Mobile and accessibility | These are not decided for this release. I’ll keep mobile and accessibility outside this release’s test scope and record that as a coverage limitation. | Product owner’s answer |
 
 ## 4. Risks
 
@@ -50,9 +56,9 @@ Ratings use the likelihood and impact scale provided in the task. The table is o
 | Combining search and filters, or changing pages, drops active criteria. | Medium | High | Shoppers may see results that no longer match their choices or miss products on later pages. | Combine search, category, price and sorting; move to another page and verify the criteria and ordering remain active. |
 | Price boundaries are included or excluded incorrectly. | Medium | High | Products at the shopper’s minimum or maximum price may be hidden or shown incorrectly. | Use dynamically obtained prices to test products at, just inside and just outside the selected limits. |
 | The UI shows results that disagree with the API for the same criteria. | Medium | High | Differences in product names or prices could make the UI misleading. A difference in order alone may be expected if no sort is selected. | Compare product names and prices for the same search/filter request in the UI and API; compare order only when the same sort is selected. |
-| Search or filter results take too long to appear. | Medium | High | Slow results can frustrate shoppers and cause them to abandon product discovery. | Measure search, filter and sort response times against a target agreed with the Product Owner. |
+| Search or filter results take longer than about 2 seconds under normal conditions. | Medium | High | Slow results can frustrate shoppers and cause them to abandon product discovery. | Test against the product owner’s approximate 2-second target; document the conditions used for the measurement. |
 | The submitted search term disappears from the input. | High | Medium | I observed the input clear after submission while the page still showed the search caption. Shoppers may find it harder to understand or edit their search. | Submit a query and check whether it remains visible, editable and clearable. |
-| Blank searches or searches with no matches are unclear. | Medium | Medium | Shoppers may not know whether a search was applied or how to return to the full list. | Submit a blank query and a term with no matches; check the message and reset path. |
+| A blank search should show the full catalogue, and a search with no matches should show a clear message. | Medium | Medium | Check both behaviors against the product owner’s answers. | Submit a blank query and a term with no matches; check the message and reset path. |
 | Product card layout shifts after searches or filter changes. | Medium | Medium | I observed alignment changes after a blank search. Inconsistent layout may make results harder to scan. | Repeat searches and filter changes; check card alignment and whether the result content remains readable. |
 | Search and sort controls contain confusing or misspelled labels. | High | Low | I observed “Serch” and “Sorth” in the UI. These may reduce confidence and make controls less clear. | Review the visible labels and check whether the intended action is still understandable. |
 
@@ -69,21 +75,21 @@ Ratings use the likelihood and impact scale provided in the task. The table is o
 
 | ID | Scenario | Steps | Expected result | Source of expected result | UI or API | Automate? |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| SC-01 | Sort by name and price in each direction | Select A–Z, Z–A, Low–High and High–Low. Check adjacent names or prices in the displayed results. | Each option orders results in the direction shown by its label. | Brief + assumption based on labels; confirm with Product Owner | UI | Yes |
-| SC-02 | Search by a dynamically chosen full and partial product name | Get a current product name from the API. Search for the full name and a distinctive part of it in the UI and API. | Results follow the agreed name-matching behavior and do not include unrelated product names. | Brief + API documentation + assumption | UI and API | Yes |
-| SC-03 | Search with different case and surrounding spaces | Search for a current product name with different capitalization and with leading or trailing spaces. | Results follow the agreed case and whitespace behavior. | Assumption pending Product Owner answer | UI and API | Yes |
-| SC-04 | Search for a term with no matches | Search for a distinctive term that is not present in the current product names. | The page clearly shows that there are no matching products and provides an understandable way to reset the search. | Brief + assumption | UI | Yes |
-| SC-05 | Submit a blank search and clear a search | Submit an empty or whitespace-only search, then use the clear control after a search. | The page returns to or explains the unfiltered state; the effect of clearing is clear to the shopper. | Assumption pending Product Owner answer | UI | Yes |
-| SC-06 | Filter by one category | Get a current category from `GET /categories`, select it in the UI and check the resulting products. | Every result belongs to the selected category. | Brief + API documentation | UI and API | Yes |
-| SC-07 | Select multiple categories | Select two current categories and inspect the resulting products. | Results follow the Product Owner’s rule for multiple categories. | Product Owner answer; until then, assumption that a product may match either selected category | UI and API | Yes |
-| SC-08 | Filter by a price range | Select a range and compare displayed prices with the selected limits. | Every result is within the selected minimum and maximum. | Brief + assumption | UI and API | Yes |
-| SC-09 | Test price boundaries | Use current product prices to check values at, just inside and just outside the minimum and maximum. | Boundary products are included or excluded according to the agreed inclusive/exclusive rule. | Product Owner answer; until then, inclusive-boundary assumption | UI and API | Yes |
-| SC-10 | Combine search, category and price range | Apply a search term, one category and a price range together. | Each returned product matches all active criteria. | Brief + assumption for how criteria combine | UI and API | Yes |
-| SC-11 | Keep filters and sort while changing pages | Apply a filter and a sort, then move to the next available page. | Active criteria remain in effect and the sort order continues across pages. | API documentation + assumption | UI and API | Yes |
-| SC-12 | Compare UI results with API results | Use the same search or filter criteria in the UI and API; compare product names and prices. | The UI and API show the same matching products and prices. Compare order when the same sort is applied. | Brief + API documentation | UI and API | Yes |
-| SC-13 | Check response time for search, filtering and sorting | Measure the time from submitting a search or changing a filter/sort to updated results. | Response times meet the target agreed with the Product Owner. Until then, record measurements without treating provisional targets as confirmed release requirements. | Product Owner answer; provisional assumption | UI and API | No — record manually during exploration |
-| SC-14 | Check result clarity and layout | Review result counts, no-match messages, search text, active filters and card alignment after several searches and filters. | Shoppers can understand the current results and identify how to change or clear their choices. | Brief + stated usability assumptions | UI | No — exploratory review |
-| SC-15 | Observe unexpected API or console errors | Keep DevTools open while searching, filtering, sorting and changing pages. Record any failed requests or console errors. | No unexpected errors prevent shoppers from finding accurate results. | Brief + exploratory observation | UI and API | No — exploratory review |
+| SC-01 | Sort by name and price in each direction | Select A–Z, Z–A, Low–High and High–Low. Check adjacent names or prices in the displayed results. | Each sort option orders results in the direction shown by its label. Record the default order and tied-value behavior; they are not specified. | Brief; direction assumption based on labels; default and ties unresolved | UI | Yes |
+| SC-02 | Search by a dynamically chosen full and partial product name | Get a current product name from the API. Search for the full name and a distinctive part of it in the UI and API. | Search is case-insensitive and returns products whose **names** contain the full or partial search term. | Product owner’s answers | UI and API | Yes |
+| SC-03 | Search with different case and surrounding spaces | Search for a current product name with different capitalization and with leading or trailing spaces. | Different capitalization and leading or trailing spaces do not prevent matching. | Product owner’s answer | UI and API | Yes |
+| SC-04 | Search for a term with no matches | Search for a distinctive term that is not present in the current product names. | A term with no matching products produces a clear no-results message, not a blank page. | Product owner’s answer | UI | Yes |
+| SC-05 | Submit a blank search and clear a search | Submit an empty or whitespace-only search, then use the clear control after a search. | A blank search shows the full catalogue. The effect of a separate clear control is not specified. | Product owner’s answer for blank search; clear-control behavior unresolved | UI | Yes |
+| SC-06 | Filter by one category | Get a current category from `GET /categories`, select it in the UI and check the resulting products. | Results belong to the selected category. | Brief and API documentation | UI and API | Yes |
+| SC-07 | Select multiple categories | Select two current categories and inspect the resulting products. | Results follow the stated assumption that a product matching either selected category may appear. Record that this behavior is not confirmed. | Assumption; not decided | UI and API | Yes |
+| SC-08 | Filter by a price range | Select a range and compare displayed prices with the selected limits. | Results fall within the selected price range, including both endpoints. | Brief and product owner’s answer | UI and API | Yes |
+| SC-09 | Test price boundaries | Use current product prices to check values at, just inside and just outside the minimum and maximum. | Products priced exactly at the minimum or maximum are included; products outside the range are excluded. | Product owner’s answer | UI and API | Yes |
+| SC-10 | Combine search, category and price range | Apply a search term, one category and a price range together. | Every result matches the search, selected category and price range together. | Product owner’s answer | UI and API | Yes |
+| SC-11 | Keep filters and sort while changing pages | Apply a filter and a sort, then move to the next available page. | Sorting covers all matching results, including results on other pages. Whether other filters persist after changing pages is not explicitly answered. | Product owner’s answer for sorting; assumption/API documentation for filter persistence | UI and API | Yes |
+| SC-12 | Compare UI results with API results | Use the same search or filter criteria in the UI and API; compare product names and prices. | The UI and API show the same matching products and prices for the same criteria. Compare order when the same sort is selected. | Brief and API documentation | UI and API | Yes |
+| SC-13 | Check response time for search, filtering and sorting | Measure the time from submitting a search or changing a filter/sort to updated results. | Results appear in about 2 seconds under normal conditions. Record the conditions and observed time. | Product owner’s answer | UI and API | No — record manually during exploration |
+| SC-14 | Check result clarity and layout | Review result counts, no-match messages, search text, active filters and card alignment after several searches and filters. | No-results state has a clear message. Record whether counts, active filters and sort selection are understandable, but treat those details as unconfirmed. | Product owner’s answer for no-results message; assumptions for other details | UI | No — exploratory review |
+| SC-15 | Observe unexpected API or console errors | Keep DevTools open while searching, filtering, sorting and changing pages. Record any failed requests or console errors. | Special characters are handled as plain text without breaking the page; record unexpected console errors or failed requests. | Product owner’s answer and exploratory observation | UI and API | No — exploratory review |
 
 ### API endpoints and parameters found
 
@@ -128,7 +134,7 @@ Recommend **Ship** if:
 - Search, category filtering, price filtering and sorting meet the Product Owner’s clarified expectations.
 - The UI returns accurate products and prices for the selected criteria.
 - No unresolved high-impact defect prevents shoppers from finding or comparing products.
-- Response times meet the target agreed with the Product Owner.
+- Search, filtering and sorting results appear in about 2 seconds under normal conditions. I will record the conditions and timings because “normal conditions” is not further defined.
 - The automated checks pass reliably using dynamic product and category data.
 
 ### Hold
@@ -149,3 +155,6 @@ Recommend **Ship with known risks** if:
 - Only lower-impact issues remain, such as minor label or layout problems.
 - Each remaining issue has evidence, a clear shopper impact and any available workaround.
 - The Product Owner accepts the remaining risks before release.
+
+
+What changed: search, blank/no-match behavior, filter combination, inclusive price limits, sorting across pages and the response-time target now use the owner’s answers. The remaining unresolved points stay labeled as assumptions or open questions.
